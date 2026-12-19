@@ -1,0 +1,7 @@
+# NAS Print Worker & Converter
+Pillow>=10.0.0
+
+# Windows Management Console (optional, only needed on PC running app/console.pyw)
+paramiko>=3.0.0
+
+# Note: app/wxui.py runs inside the Linux WeChat container using system python3-dbus + xdotool + xclip

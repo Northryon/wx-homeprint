@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.env
+config.env
+console_config.json
+app/console_config.json
+*.db
+*.db-shm
+*.db-wal
+*.log
+*.tgz
+*.zip
+.DS_Store
+Thumbs.db

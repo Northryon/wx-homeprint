@@ -1,0 +1,43 @@
+[Unit]
+Description=HomePrint - local IPP print queue
+After=network-online.target local-fs.target
+Wants=network-online.target
+RequiresMountsFor=/vol1/homeprint
+
+[Service]
+Type=simple
+User=YOUR_NAS_USER
+Group=YOUR_NAS_GROUP
+WorkingDirectory=/vol1/homeprint/app
+UMask=0077
+Environment=HOME=/vol1/homeprint/data TMPDIR=/vol1/homeprint/data/work LANG=C.UTF-8
+ExecStart=/usr/bin/python3 -Bu /vol1/homeprint/app/service.py
+Restart=on-failure
+RestartSec=6
+TimeoutStopSec=30
+KillMode=control-group
+MemoryMax=1400M
+TasksMax=96
+LimitFSIZE=536870912
+LimitCORE=0
+PrivateTmp=yes
+NoNewPrivileges=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+IPAddressDeny=any
+EnvironmentFile=-/vol1/homeprint/config.env
+IPAddressAllow=192.168.1.100/32 192.168.1.255/32 localhost
+TemporaryFileSystem=/vol1:ro
+BindReadOnlyPaths=/vol1/homeprint/app
+BindPaths=/vol1/homeprint/data /vol1/homeprint/bridge
+ReadWritePaths=/vol1/homeprint/data /vol1/homeprint/bridge
+
+[Install]
+WantedBy=multi-user.target
