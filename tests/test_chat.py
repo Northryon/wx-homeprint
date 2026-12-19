@@ -61,6 +61,16 @@ class ChatTest(unittest.TestCase):
         self.assertIn('name',first)
         self.assertEqual(second.get('cmd'),'10')
 
+    def test_duplicate_filename_suffix_matching(self):
+        import wxui
+        bubble='File\n沉淀溶解平衡的图像.pdf\n118.5K\nWeixin'
+        self.assertEqual(wxui.match_attachment_name('沉淀溶解平衡的图像.pdf',bubble),'沉淀溶解平衡的图像.pdf')
+        self.assertEqual(wxui.match_attachment_name('沉淀溶解平衡的图像(1).pdf',bubble),'沉淀溶解平衡的图像.pdf')
+        self.assertEqual(wxui.match_attachment_name('沉淀溶解平衡的图像 (2).pdf',bubble),'沉淀溶解平衡的图像.pdf')
+        self.assertEqual(wxui.match_attachment_name('沉淀溶解平衡的图像（3）.pdf',bubble),'沉淀溶解平衡的图像.pdf')
+        self.assertIsNone(wxui.match_attachment_name('其他文件(1).pdf',bubble))
+        self.assertIsNone(wxui.match_attachment_name('沉淀溶解平衡的图像(1).docx',bubble))
+
     def test_ambiguous_contact_ignored(self):
         self.ui.unique.return_value=None
         self.a.incoming()

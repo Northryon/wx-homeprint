@@ -212,7 +212,7 @@ class Queue:
                     self.db.execute('DELETE FROM save_next WHERE peer=?',(peer,))
                     state,note='saved','已存到 NAS，未打印。请在 24 小时内取回。下一份恢复打印。'
             elif prior:
-                state,note = 'duplicate',f"与 #{prior[0]:04d} 内容相同，2 分钟内未重复发送。"
+                state,note = 'duplicate',f"与 #{prior[0]:04d} 内容相同，2 分钟内已防重未重复打印。如需加印，请直接发送总份数数字（如 2）。"
             else:
                 self.db.execute('DELETE FROM prefs WHERE peer=?',(peer,))
                 publish(self.files/(ref+ext),raw)

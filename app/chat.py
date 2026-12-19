@@ -57,7 +57,8 @@ def visible_new(rows,last):
     ids=[anchor(r) for r in rows]
     if not last or last not in ids:
         return []
-    return rows[ids.index(last)+1:]
+    pos=len(ids)-1-ids[::-1].index(last)
+    return rows[pos+1:]
 
 
 class Agent:

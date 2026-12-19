@@ -220,9 +220,9 @@ class TestPrinter(unittest.TestCase):
              patch.object(self.p, "probe", side_effect=TimeoutError) as probe, \
              self.assertRaises(ip.NotSent):
             self.p.submit(self.pdf, "offline")
-        self.assertEqual(wake.call_count, 2)
-        self.assertEqual(probe.call_count, 7)
-        self.assertEqual(sleep.call_count, 6)
+        self.assertEqual(wake.call_count, 3)
+        self.assertEqual(probe.call_count, 15)
+        self.assertEqual(sleep.call_count, 14)
         self.assertFalse(self.server.requests)
 
     @patch("printer.time.sleep")
@@ -237,9 +237,13 @@ class TestPrinter(unittest.TestCase):
     def test_wake_packet_and_empty_tcp(self):
         with patch("printer.socket.socket") as udp, patch("printer.socket.create_connection") as tcp:
             ip.Printer()._wake()
-        udp.return_value.__enter__.return_value.sendto.assert_called_once_with(
-            b"\xff" * 6 + bytes.fromhex("001122334455") * 16, ("192.168.1.255", 9))
-        tcp.assert_called_once_with(("192.168.1.100", 9100), timeout=1)
+        sent = [c.args for c in udp.return_value.__enter__.return_value.sendto.call_args_list]
+        pkt1 = b"\xff" * 6 + bytes.fromhex("001122334455") * 16
+        pkt2 = b"\xff" * 6 + bytes.fromhex("001122334455") * 16
+        self.assertIn((pkt1, ("192.168.1.255", 9)), sent)
+        self.assertIn((pkt1, ("255.255.255.255", 9)), sent)
+        self.assertIn((pkt2, ("255.255.255.255", 9)), sent)
+        tcp.assert_called_once_with(("192.168.1.100", 9100), timeout=1.5)
         tcp.return_value.__enter__.return_value.sendall.assert_not_called()
 
     def test_state_mapping(self):

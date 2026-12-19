@@ -5,7 +5,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-006859.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/Unit%20Tests-61%20Passed-10B981.svg)](#运行测试)
+[![Tests](https://img.shields.io/badge/Unit%20Tests-62%20Passed-10B981.svg)](#运行测试)
 
 ![wx-homeprint 封面](assets/cover.jpg)
 
@@ -110,7 +110,7 @@ wx-homeprint/
 │   └── console_config.example.json  # Windows 管理端连接配置模板
 ├── docs/
 │   └── USAGE.md            # 家人使用手册与运维排查指南
-├── tests/                  # 61 项自动化单元测试（含模拟 IPP 服务器、状态机与安全用例）
+├── tests/                  # 62 项自动化单元测试（含模拟 IPP 服务器、状态机与安全用例）
 ├── config.example.env      # 打印机与路径环境变量配置模板
 ├── requirements.txt
 └── LICENSE
@@ -173,13 +173,13 @@ HOMEPRINT_PRINTER_UUID=urn:uuid:your-printer-uuid-here
 
 ## 运行测试
 
-本仓库内置 **61 项自动化单元测试**（包含本地模拟 IPP 1.1 服务器、多份打印时序交接、旧版 SQLite 自动迁移、Linux 微信未读角标容错、OpenXML 安全拦截等）：
+本仓库内置 **62 项自动化单元测试**（包含本地模拟 IPP 1.1 服务器、多份打印时序交接、旧版 SQLite 自动迁移、Linux 微信未读角标容错、OpenXML 安全拦截等）：
 
 ```bash
 python3 -m unittest discover -s tests -v
 ```
 
-> 在 Windows 上运行会自动跳过 4 项依赖 Linux / `pdfinfo` / LibreOffice 的集成用例；在配置完整的 Linux / NAS 上全部 61 项均会执行并通过。
+> 在 Windows 上运行会自动跳过 4 项依赖 Linux / `pdfinfo` / LibreOffice 的集成用例；在配置完整的 Linux / NAS 上全部 62 项均会执行并通过。
 
 ---
 

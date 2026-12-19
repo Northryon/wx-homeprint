@@ -171,10 +171,12 @@ class Printer:
                 or ip.is_unspecified or ip.is_reserved):
             raise ValueError("需配置局域网 IPP 地址，路径为 /ipp/print")
         self.uri, self.host, self.port, self.path = uri, str(ip), u.port or 631, u.path
-        self.mac = bytes.fromhex(mac.replace(":", "").replace("-", ""))
-        self.broadcast = str(ipaddress.IPv4Address(broadcast))
-        if len(self.mac) != 6:
+        raw_macs = [m.strip() for m in (mac.split(",") if isinstance(mac, str) else mac) if m.strip()]
+        self.macs = [bytes.fromhex(m.replace(":", "").replace("-", "")) for m in raw_macs]
+        if not self.macs or any(len(m) != 6 for m in self.macs):
             raise ValueError("打印机 MAC 地址无效")
+        self.mac = self.macs[0]
+        self.broadcast = str(ipaddress.IPv4Address(broadcast))
 
     def _request(self, op, attrs, stream=None):
         rid = secrets.randbelow(0x7fffffff) + 1
@@ -228,26 +230,38 @@ class Printer:
         try:
             with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as udp:
                 udp.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-                udp.sendto(b"\xff" * 6 + self.mac * 16, (self.broadcast, 9))
+                targets = []
+                for addr in (self.broadcast, "255.255.255.255", self.host):
+                    if addr not in targets:
+                        targets.append(addr)
+                for mac in self.macs:
+                    packet = b"\xff" * 6 + mac * 16
+                    for addr in targets:
+                        for port in (9, 7):
+                            try:
+                                udp.sendto(packet, (addr, port))
+                            except OSError:
+                                pass
         except OSError:
             pass
-        try:
-            with socket.create_connection((self.host, 9100), timeout=1):
+        for port in (9100, self.port, 80):
+            try:
+                with socket.create_connection((self.host, port), timeout=1.5):
+                    break
+            except OSError:
                 pass
-        except OSError:
-            pass
 
     def _ready(self):
-        for attempt in range(7):
+        for attempt in range(15):
             try:
                 info = self.probe()
                 if not info["accepting"] or info["state"] == 5:
                     raise NotSent("打印机已暂停或拒收任务，请检查纸张和面板")
                 return info
             except (OSError, http.client.HTTPException, ValueError):
-                if attempt in (0, 3):
+                if attempt in (0, 4, 9):
                     self._wake()
-                if attempt < 6:
+                if attempt < 14:
                     time.sleep(2)
         raise NotSent("打印机离线或未能唤醒，文件未发送")
 

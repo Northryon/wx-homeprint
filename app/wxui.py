@@ -7,7 +7,10 @@ import subprocess
 import time
 from urllib.parse import urlparse, unquote
 
-import dbus
+try:
+    import dbus
+except ImportError:
+    dbus = None
 
 A = 'org.a11y.atspi.'
 ROOT = ('org.a11y.atspi.Registry','/org/a11y/atspi/accessible/root')
@@ -34,6 +37,24 @@ def setclip(text):
     subprocess.run(['xclip','-selection','clipboard','-t','UTF8_STRING','-i'],
                    input=text.encode(),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
                    check=True,timeout=3)
+
+
+def match_attachment_name(disk_name, bubble_text):
+    """Match exact filename or WeChat's auto-renamed duplicate suffix like foo(1).pdf."""
+    for raw in bubble_text.splitlines():
+        expected = raw.strip()
+        if not expected:
+            continue
+        if disk_name == expected:
+            return expected
+        exp_path = Path(expected)
+        if exp_path.suffix:
+            pat = re.escape(exp_path.stem) + r'(?:\s*[\(（]\d+[\)）])' + re.escape(exp_path.suffix)
+        else:
+            pat = re.escape(expected) + r'(?:\s*[\(（]\d+[\)）])'
+        if re.fullmatch(pat, disk_name):
+            return expected
+    return None
 
 
 class Node:
@@ -197,13 +218,14 @@ class UI:
                 if len(paths)==1:
                     u=urlparse(paths[0])
                     p=Path(unquote(u.path))
+                    matched = match_attachment_name(p.name, item.name) if not photo else None
                     if (u.scheme=='file' and not u.netloc and not p.is_symlink() and
                         p.resolve().is_relative_to(Path('/home/wechat/xwechat_files').resolve()) and
                         p.resolve().parts[5:7] in (('msg','file'),('temp','RWTemp')) and
-                        (not photo and p.name in item.name.splitlines()) and
+                        matched and
                         p.is_file() and p.stat().st_size<=MAX):
                         with p.open('rb') as f:
-                            return p.name,f.read(MAX+1)
+                            return matched,f.read(MAX+1)
             raise ValueError('附件未下载或超过上限，请发 25 MiB 内的文件。')
         finally:
             setclip('')
